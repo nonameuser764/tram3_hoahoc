@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mô hình 3D – Thu gom nước mưa & Vườn đứng</title><style>
+:root{--bg:#eef3ee;--fg:#1b2b22;--pn:#fff;--bd:#c3d3c7;--ac:#2e7d4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16211b;--fg:#e6f0e8;--pn:#223229;--bd:#3a5043;--ac:#3f9d68}}
+:root[data-theme="dark"]{--bg:#16211b;--fg:#e6f0e8;--pn:#223229;--bd:#3a5043;--ac:#3f9d68}
+html,body{margin:0;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--fg);font:13px system-ui,"Segoe UI",sans-serif}
+
+.bar{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;flex:none;scrollbar-width:none}
+button{flex:none;border:1px solid var(--bd);background:var(--pn);color:var(--fg);border-radius:16px;padding:6px 11px;font:inherit;cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#v{height:calc(100vh - 120px);height:calc(100dvh - 120px);min-height:420px;max-height:900px;position:relative}#v canvas{display:block;width:100%;height:100%;touch-action:none}
+#h{flex:none;padding:5px 10px 8px;font-size:12px;opacity:.75}
+#buy{max-width:980px;margin:0 auto;padding:12px 14px 30px}
+#buy h2{font-size:18px;margin:10px 0 4px}#buy h3{font-size:14px;margin:18px 0 6px;color:var(--ac)}#buy p{opacity:.75;margin:2px 0}
+.tbl{overflow-x:auto}#buy table{width:100%;border-collapse:collapse;background:var(--pn);border:1px solid var(--bd)}
+#buy td{padding:7px 9px;border-top:1px solid var(--bd);vertical-align:top}#buy td:first-child{width:26px}#buy td.q{white-space:nowrap;font-weight:600}#buy td.n{opacity:.8}
+#wire{max-width:980px;margin:0 auto;padding:12px 14px 0}#wire h2{font-size:18px;margin:10px 0 4px}#wire h3{font-size:14px;margin:18px 0 6px;color:var(--ac)}#wire p,#wire li{opacity:.85;margin:3px 0;line-height:1.5}#wire table{width:100%;border-collapse:collapse;background:var(--pn);border:1px solid var(--bd)}#wire td,#wire th{padding:7px 9px;border-top:1px solid var(--bd);vertical-align:top;text-align:left}#wire svg{width:100%;height:auto;background:var(--pn);border:1px solid var(--bd);border-radius:8px;color:var(--fg)}#wire pre{background:var(--pn);border:1px solid var(--bd);padding:10px;overflow-x:auto;font-size:12px;border-radius:8px}#wire .w{padding:6px 10px;border-left:3px solid #e53935;background:var(--pn);margin:10px 0}
+#cv{height:62vh;height:62dvh;min-height:360px;position:relative;border:1px solid var(--bd);border-radius:8px;overflow:hidden}#cv canvas{display:block;width:100%;height:100%;touch-action:none}#cb{padding:6px 0}#cs{font-weight:600}
+@media(max-width:700px){#v{height:70vh;height:70dvh;min-height:380px}#cv{height:64vh;height:64dvh;min-height:360px}button{padding:9px 13px;font-size:14px}#h{font-size:13px}#buy,#wire{padding-left:10px;padding-right:10px}#buy td,#wire td,#wire th{padding:6px;font-size:12px}#buy td.q{white-space:normal}#wire pre{font-size:11px}}
+@media(min-width:701px) and (max-width:1100px){#v{height:72vh;height:72dvh}#cv{height:64vh;height:64dvh}button{padding:8px 14px;font-size:14px}}
+</style></head><body>
+<div class="bar" id="vw"></div><div id="v"></div>
+<div id="h">Kéo để xoay · chụm/cuộn để zoom · hai ngón để dịch. Cuộn xuống dưới để xem danh sách đồ cần mua. Bấm “Mở hộp mạch” để xem Arduino + relay.</div>
+<section id='wire'><h2>Mạch Arduino thực tế (tách khỏi mô hình) – đi dây từng bước</h2><p>Đây là chính các linh kiện trong hộp mạch của mô hình, lấy ra đặt trên tấm formex và đi dây đúng như thực tế (kích thước theo tỷ lệ thật). Kéo để xoay, cuộn để zoom, bấm từng bước để xem dây được thêm vào. Luôn rút hết nguồn trước khi đấu dây.</p><div class='bar' id='cb'></div><div id='cv'></div><p id='cs'></p>
+<h3>Bảng nối dây</h3><div class='tbl' style='overflow-x:auto'><table><tr><th>Từ</th><th>Đến</th><th>Màu dây</th><th>Ghi chú</th></tr>
+<tr><td>Arduino D8</td><td>Relay IN</td><td>Xanh dương</td><td>Tín hiệu điều khiển. Module thường kích mức LOW (LOW = bật bơm)</td></tr>
+<tr><td>Arduino 5V</td><td>Relay VCC</td><td>Đỏ</td><td>Nguồn cuộn relay. Giữ nguyên jumper JD-VCC–VCC nếu module có</td></tr>
+<tr><td>Arduino GND</td><td>Relay GND</td><td>Đen</td><td>Dùng chân GND ở hàng nguồn</td></tr>
+<tr><td>Arduino D7</td><td>Cảm biến +</td><td>Đỏ</td><td>Chỉ cấp điện lúc đo để cảm biến đỡ bị ăn mòn</td></tr>
+<tr><td>Arduino A0</td><td>Cảm biến S</td><td>Vàng</td><td>Tín hiệu analog</td></tr>
+<tr><td>Arduino GND (chân thứ 2)</td><td>Cảm biến −</td><td>Đen</td><td></td></tr>
+<tr><td>Arduino D4</td><td>Điện trở 220Ω → chân dài (+) LED xanh</td><td>Xanh lơ</td><td>Điện trở nối tiếp, không bỏ</td></tr>
+<tr><td>Arduino D5</td><td>Điện trở 220Ω → chân dài (+) LED đỏ</td><td>Trắng</td><td>Điện trở nối tiếp, không bỏ</td></tr>
+<tr><td>Chân ngắn (−) của 2 LED, nối chung</td><td>Arduino GND cạnh D13</td><td>Đen</td><td>Hàn hoặc xoắn + băng keo điện, bọc kỹ</td></tr>
+<tr><td>Adapter 5V (+)</td><td>Relay COM</td><td>Cam</td><td>Mạch công suất của bơm</td></tr>
+<tr><td>Relay NO</td><td>Bơm (+)</td><td>Đỏ</td><td>Dùng NO, không dùng NC</td></tr>
+<tr><td>Bơm (−)</td><td>Adapter 5V (−)</td><td>Đen</td><td>Không qua relay</td></tr>
+<tr><td>Diode 1N4007</td><td>Song song hai đầu bơm</td><td>—</td><td>Vạch bạc về cực +, chống xung ngược khi relay ngắt</td></tr></table></div>
+<h3>Thứ tự lắp</h3><ol><li>Cố định Arduino và relay trong hộp bằng băng keo 2 mặt hoặc keo nến.</li><li>Đấu mạch tín hiệu (relay và cảm biến) bằng dây jumper theo bảng.</li><li>Gắn 2 LED lên nắp hộp, hàn điện trở vào chân dài rồi đấu như bảng.</li><li>Đấu mạch bơm: adapter → COM, NO → bơm, bơm → adapter, kèm diode. Siết chặt vít cổng relay.</li><li>Chưa cắm nguồn, kiểm tra từng dây bằng đồng hồ vạn năng (thông mạch, không chập + với −).</li><li>Cắm USB cho Arduino, nạp code, sau cùng mới cắm adapter của bơm.</li></ol>
+<div class='w'><b>Lưu ý an toàn:</b> không lấy nguồn bơm từ chân 5V của Arduino (bơm hút dòng lớn làm Arduino reset hoặc hỏng cổng USB). Không đấu ngược +/− adapter. Chỉ nhúng phần đầu cảm biến vào nước, giữ phần mạch khô. Không cho bơm chạy khô. Mọi mối nối ở gần bể phải bọc cách điện.</div>
+<h3>Code thử mạch (mẫu)</h3><pre>const int RELAY=8, SENSOR_PWR=7, SENSOR=A0, LED_G=4, LED_R=5;
+const int NGUONG=300;  // chỉnh theo cảm biến thực tế
+void setup(){
+  pinMode(RELAY,OUTPUT); digitalWrite(RELAY,HIGH);  // relay tắt (kích mức LOW)
+  pinMode(SENSOR_PWR,OUTPUT); pinMode(LED_G,OUTPUT); pinMode(LED_R,OUTPUT);
+}
+void loop(){
+  digitalWrite(SENSOR_PWR,HIGH); delay(20);
+  int v=analogRead(SENSOR); digitalWrite(SENSOR_PWR,LOW);
+  bool coNuoc = v>NGUONG;
+  digitalWrite(RELAY, coNuoc?LOW:HIGH);  // có nước mới bơm
+  digitalWrite(LED_G, coNuoc); digitalWrite(LED_R, !coNuoc);
+  delay(1000);
+}</pre></section>
+<section id="buy"><h2>Danh sách vật dụng cần mua – Trạm 3</h2><p>Kích thước lấy theo mô hình (giả định 1 đơn vị = 1 cm); số lượng là ước tính, nên mua dư một chút. Tick ô khi đã mua.</p><div id="bl"></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const T=THREE,V=document.getElementById('v');
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;V.appendChild(R.domElement);
+const S=new T.Scene(),dk=matchMedia('(prefers-color-scheme: dark)').matches;S.background=new T.Color(dk?0x16211b:0xe9f0ea);
+const C=new T.PerspectiveCamera(40,1,.5,500);C.position.set(38,34,66);
+const O=new T.OrbitControls(C,R.domElement);O.target.set(0,17,0);O.enableDamping=true;
+S.add(new T.HemisphereLight(0xffffff,0x8a9a8c,.95));
+const L=new T.DirectionalLight(0xffffff,.8);L.position.set(30,70,45);L.castShadow=true;L.shadow.mapSize.set(innerWidth<900?1024:2048,innerWidth<900?1024:2048);Object.assign(L.shadow.camera,{left:-45,right:45,top:60,bottom:-25,near:1,far:220});S.add(L);
+const M=(c,p)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55},p));
+const grp=()=>{const g=new T.Group();S.add(g);return g};
+const add=(g,geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+const bx=(g,w,h,d,m,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),m,x,y,z);
+const cy=(g,rt,rb,h,m,x,y,z)=>add(g,new T.CylinderGeometry(rt,rb,h,24),m,x,y,z);
+const glass=(c,o)=>M(c||0xbfe6f5,{transparent:true,opacity:o||.28,roughness:.05,depthWrite:false,side:T.DoubleSide});
+const gB=grp(),gW=grp(),gRf=grp(),gWire=grp(),gLab=grp(),gPin=grp(),gOpen=grp(),gFlow=grp();
+const wood=M(0xd9b27c,{roughness:.8}),blk=M(0x1b1b1d,{roughness:.4});
+function wire(c,pts,g,r){g=g||gWire;const cv=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'centripetal');const o=new T.Mesh(new T.TubeGeometry(cv,90,r||.13,6),M(c,{roughness:.4}));o.castShadow=true;g.add(o)}
+function lab(t,x,y,z,g,s){s=s||1;const c=document.createElement('canvas');c.width=512;c.height=96;const q=c.getContext('2d');q.font='bold 38px system-ui,sans-serif';const w=Math.min(504,q.measureText(t).width+34);q.fillStyle='rgba(255,255,255,.93)';q.strokeStyle='#2e7d4f';q.lineWidth=5;q.fillRect((512-w)/2,12,w,66);q.strokeRect((512-w)/2,12,w,66);q.fillStyle='#14281c';q.textAlign='center';q.textBaseline='middle';q.fillText(t,256,46);const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(10*s,10*s*96/512,1);sp.position.set(x,y,z);sp.renderOrder=10;g.add(sp)}
+
+/* ĐẾ 40x35 */
+bx(gB,40,1.5,35,M(0xf7f7f4),0,.75,0);
+bx(gB,15,8,13,M(0x5f8f4e),-13,5.5,-8);
+/* NHÀ */
+const wallM=M(0xf1e6d2,{transparent:true});
+const sh=new T.Shape();sh.moveTo(-7,0);sh.lineTo(7,0);sh.lineTo(7,12.8);sh.lineTo(-7,16.7);
+const wg=new T.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:false});
+[-14,-2.5].forEach(z=>add(gW,wg,wallM,-13,9.5,z));
+bx(gW,.5,16.7,11.5,wallM,-19.75,17.85,-8);bx(gW,.5,12.8,11.5,wallM,-6.25,15.9,-8);
+bx(gB,13.5,.2,11.5,M(0xb98a5a),-13,9.6,-8);
+bx(gB,3.6,3.6,.1,M(0x8a5a2b),-16,15,-1.99);add(gB,new T.PlaneGeometry(3,3),M(0xffd27a,{emissive:0xffa940,emissiveIntensity:.7}),-16,15,-1.92);
+bx(gB,2.4,5,.1,M(0x8a5a2b),-9.5,12,-1.95);
+cy(gB,2,2,1.8,M(0xa0703c),-16,10.6,-9);add(gB,new T.SphereGeometry(.7,16,12),M(0xfff0b0,{emissive:0xffd070,emissiveIntensity:1}),-16,12.3,-9);
+bx(gB,5,1.4,2,M(0x4f6d8a),-10,10.3,-12.5);bx(gB,5,2.2,.5,M(0x4f6d8a),-10,11.1,-13.4);
+const pl=new T.PointLight(0xffd9a0,.8,25);pl.position.set(-16,13.5,-9);S.add(pl);
+const roof=add(gRf,new T.BoxGeometry(16,.4,14.2),glass(0xcfeaf7,.45),-13,24.6,-8);roof.rotation.z=-.2618;
+/* MÁNG PVC */
+const gg=new T.CylinderGeometry(1,1,16,16,1,true,-Math.PI/2,Math.PI);gg.rotateX(Math.PI/2);
+add(gB,gg,M(0xe8e8e8,{side:T.DoubleSide,metalness:.3}),-5.2,22.2,-6);
+/* BỘ LỌC */
+const fx=-5.2,fz=2,tube=(pts,c)=>wire(c||0x9aa7ad,pts,gB,.3);
+bx(gB,6,.4,6,wood,fx,10.3,fz);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(a=>bx(gB,.5,8.8,.5,wood,fx+a[0]*2.6,5.9,fz+a[1]*2.6));
+cy(gB,.9,.9,1,M(0xf2f2f2),fx,11,fz);add(gB,new T.CylinderGeometry(3,.9,3,24,1,true),glass(0xd6eef7,.35),fx,12.5,fz);add(gB,new T.CylinderGeometry(3,3,7.5,24,1,true),glass(0xd6eef7,.35),fx,17.75,fz);
+cy(gB,2,2.4,3,M(0x181818),fx,13.3,fz);cy(gB,2.9,2.9,3.5,M(0xe0c48a),fx,16.1,fz);cy(gB,2.9,2.9,3.5,M(0x8c8782),fx,19.6,fz);
+cy(gB,3.3,3.3,.2,M(0x666a6e,{metalness:.5}),fx,21.7,fz);
+tube([[fx,10.5,fz],[fx,9.9,2.8],[fx,10.1,5.4],[fx,9.4,6.2]]);
+/* BỂ CHỨA */
+const tk=add(gB,new T.BoxGeometry(13,8,9),glass(0xcfe9f5,.22),-1,5.5,9);tk.castShadow=false;
+add(gB,new T.BoxGeometry(12.6,5.2,8.6),glass(0x3fa0e0,.5),-1,4.3,9);
+bx(gB,3,2.4,2.2,M(0x25282b),0,2.9,10);cy(gB,.35,.35,1.2,M(0x25282b),0,4.6,10);
+bx(gB,1.8,8,.25,M(0x1a1a1a),4.2,6.1,7.5);bx(gB,1.4,5,.28,M(0xc9a227,{metalness:.6}),4.2,4.4,7.5);[-.5,0,.5].forEach(d=>cy(gB,.12,.12,.6,M(0xd4af37),4.2+d,10.3,7.5));
+/* HỘP MẠCH */
+const lidM=M(0x1b1b1d,{transparent:true});
+bx(gB,12,.3,9,blk,-14,1.65,11.5);bx(gB,12,5,.3,blk,-14,4,7.15);bx(gB,12,5,.3,blk,-14,4,15.85);bx(gB,.3,5,9,blk,-20,4,11.5);bx(gB,.3,5,9,blk,-8,4,11.5);
+add(gB,new T.BoxGeometry(12.2,.4,9.2),lidM,-14,6.7,11.5);
+cy(gB,.4,.4,.5,M(0x22ff55,{emissive:0x22ff55,emissiveIntensity:1}),-18,7.1,10);cy(gB,.4,.4,.5,M(0xff3322,{emissive:0xff3322,emissiveIntensity:1}),-18,7.1,13);
+bx(gB,1.2,1.4,3.4,M(0x2e9e4d),-7.6,3.8,11.5);
+/* trong hộp */
+bx(gOpen,6.9,.35,5.3,M(0x0b6fa8),-16.2,2.6,11.5);bx(gOpen,1.4,1,1.2,M(0xb0b0b0),-19.2,3.2,10.2);bx(gOpen,1,1.1,1.4,blk,-19.3,3.2,13);bx(gOpen,3.2,.4,1,blk,-15.5,3,11.5);
+bx(gOpen,5.4,.5,.25,blk,-16.2,3,8.95);bx(gOpen,5,.5,.25,blk,-16.2,3,14.05);
+bx(gOpen,3.8,.3,2.8,M(0x1565c0),-10.6,2.55,11.5);bx(gOpen,1.9,1.6,1.5,M(0x3f6fd6),-10.2,3.5,11.8);bx(gOpen,2.4,.9,.9,M(0x2e9e4d),-11,3.1,13.4);
+const arc=(c,a,b,h)=>wire(c,[a,[(a[0]+b[0])/2,h,(a[2]+b[2])/2],b],gOpen,.1);
+arc(0x2f6bff,[-14.8,3.2,8.95],[-10.6,3.1,10.1],4.4);
+arc(0xe53935,[-15.4,3.2,14.05],[-11.2,3.1,10.1],5.2);
+arc(0x111111,[-14.8,3.2,14.05],[-11.8,3.1,10.1],4.8);
+arc(0xe53935,[-15.4,3.2,8.95],[-8.5,3.6,10.5],5.4);
+arc(0xffd600,[-13.8,3.2,14.05],[-8.5,3.6,12.5],4.2);
+arc(0x111111,[-14.2,3.2,14.05],[-8.5,3.6,11.5],3.8);
+arc(0x00bcd4,[-17.5,3.2,8.95],[-18,6.4,10],5.6);
+arc(0xffffff,[-16.9,3.2,8.95],[-18,6.4,13],5.9);
+arc(0xff9800,[-11.8,3.4,13.4],[-10.4,3.3,15.8],4.4);
+arc(0xe53935,[-11,3.4,13.4],[-9.5,3.3,15.8],4.4);
+[['D8',-14.8,5,8.4],['D7',-15.4,5.9,8.4],['D4',-17.5,6.3,8.4],['D5',-16.9,5.1,8.4],['5V',-15.4,5.9,14.6],['GND',-14.5,5.1,14.6],['A0',-13.5,5.9,14.6],['Relay IN',-10.6,5.7,9.6],['VCC',-11.2,6.1,9.6],['GND',-11.8,5.3,9.6],['COM',-11.8,5,14],['NO',-10.9,5.8,14]].forEach(a=>lab(a[0],a[1],a[2],a[3],gPin,.34));
+/* CHI TIẾT MẠCH */
+const gold=M(0xd4af37,{metalness:.7,roughness:.3}),sil=M(0xc8ccd0,{metalness:.7,roughness:.3});
+for(let i=0;i<10;i++){bx(gOpen,.28,.3,.28,gold,-18.6+i*.55,3.4,8.95);bx(gOpen,.28,.3,.28,gold,-18.6+i*.55,3.4,14.05)}
+for(let i=0;i<14;i++)[10.9,12.1].forEach(z=>bx(gOpen,.12,.15,.2,sil,-16.9+i*.23,3,z));
+bx(gOpen,.9,.3,.9,blk,-17.6,2.95,10.1);
+bx(gOpen,1,.35,.45,sil,-17.4,3,12.5);
+cy(gOpen,.35,.35,.4,M(0xe53935),-18.1,3.1,11.4);
+bx(gOpen,.9,.7,.6,blk,-18,3.1,13.2);
+[-17.3,-16.6].forEach(x=>cy(gOpen,.28,.28,.7,sil,x,3.1,13.2));
+bx(gOpen,.6,.3,1.2,blk,-13.2,2.95,11.5);
+for(let j=0;j<3;j++)[-13.05,-13.35].forEach(x=>bx(gOpen,.15,.2,.15,gold,x,3.15,11+j*.5));
+bx(gOpen,.35,.2,.35,M(0x22ff55,{emissive:0x22ff55,emissiveIntensity:1}),-13.4,2.85,13.1);
+bx(gOpen,.35,.2,.35,M(0xff9800,{emissive:0xff9800,emissiveIntensity:1}),-13.4,2.85,10);
+const sc=document.createElement('canvas');sc.width=512;sc.height=190;const sx=sc.getContext('2d');sx.fillStyle='#fff';sx.font='bold 70px system-ui,sans-serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillText('ARDUINO UNO',256,95);
+add(gOpen,new T.PlaneGeometry(3,1.1),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true}),-15.4,2.79,12.9).rotation.x=-Math.PI/2;
+/* relay chi tiết */
+bx(gOpen,.9,.3,.5,blk,-11.8,2.95,11.1);
+cy(gOpen,.22,.22,.5,blk,-9,3,12.2);
+bx(gOpen,.6,.2,.25,blk,-9,2.9,10.8);bx(gOpen,.1,.22,.27,sil,-8.8,2.9,10.8);
+bx(gOpen,.35,.2,.35,M(0xff3322,{emissive:0xff3322,emissiveIntensity:1}),-12.1,2.85,12.5);
+[-11.8,-11.2,-10.6].forEach(x=>bx(gOpen,.28,.5,.28,gold,x,3.1,10.2));
+[-11.8,-11,-10.2].forEach(x=>{cy(gOpen,.25,.25,.15,sil,x,3.6,13.4);bx(gOpen,.35,.05,.08,blk,x,3.7,13.4)});
+[7.7,8.3].forEach(z=>{const r=cy(gOpen,.15,.15,.9,M(0xd9c28f),-13,2.05,z);r.rotation.z=Math.PI/2});
+[['ATmega328P',-15.3,9.2,11.5],['USB-B',-19.6,8.2,9.6],['Jack DC',-19.8,7.4,13.6],['Reset',-17.8,8.6,11.8],['Thạch anh 16MHz',-17.6,9.8,12.8],['ICSP',-13,8.2,11.5],['Relay SRD-05VDC',-9.8,9,11.8],['Opto PC817',-12.2,10,11],['Transistor',-8.2,8,12.6],['LED relay',-8.4,7.2,10.5],['NC',-10.1,5,14],['R 220Ω (LED)',-13.5,6.6,7.6]].forEach(a=>lab(a[0],a[1],a[2],a[3],gPin,.34));
+/* nguồn 5V */
+bx(gB,5,2.6,3,M(0xf4f4f4),10,2.8,13.6);bx(gB,.6,.5,.3,M(0x333),7.4,3.6,13.2);
+/* DÂY NGOÀI */
+[[0xe53935,10.5,3.7],[0x111111,11.5,4.2],[0xffd600,12.5,4.7]].forEach((a,i)=>wire(a[0],[[-7.1,3.8,a[1]],[-6.4,2.2,14.8+.35*i],[0,2.1,14.8+.35*i],[a[2],2.1,14.8+.35*i],[a[2],6,14.3],[a[2],10.8,13.6],[a[2],11.2,9],[a[2],10.6,7.6]]));
+wire(0xe53935,[[-9.5,3.3,16],[-9.2,2.3,16.4],[-3,2.1,16.4],[-1,2.1,16.4],[-1,7,15.2],[-1,11.5,13.6],[-1,11.5,11.5],[-1,4.2,10.9]]);
+wire(0x111111,[[7.4,2.6,13.2],[6.5,2.2,15.2],[3,2.3,15.4],[1,3,15.3],[1,8,14.6],[1,11.8,13.6],[1,11.8,11.6],[1,4.2,10.9]]);
+wire(0xff9800,[[7.4,3.6,13.2],[6.4,2.3,16.3],[-3,2.1,16.7],[-10,2.3,16.4],[-10.4,3.3,16.1]]);
+/* ỐNG BƠM + VƯỜN ĐỨNG */
+const pump=[[0,4.6,10],[0,13,10],[0.8,13,4],[2.2,13,-3],[2.2,30,-3],[2.2,44.3,-3],[2.2,44.3,-8],[8.5,44.3,-8],[15.5,44.3,-8]];
+tube(pump,0x8e9aa0);
+[[4.4,-11.6],[19.6,-11.6],[4.4,-4.4],[19.6,-4.4]].forEach(a=>bx(gB,.8,44,.8,wood,a[0],23.5,a[1]));
+[-11.6,-4.4].forEach(z=>bx(gB,16,.8,.8,wood,12,45,z));[4.4,19.6].forEach(x=>bx(gB,.8,.8,8,wood,x,45,-8));
+add(gB,new T.BoxGeometry(17,1.4,9),glass(0xcfe9f5,.3),12,2.2,-8);add(gB,new T.BoxGeometry(16.4,.6,8.4),glass(0x3fa0e0,.5),12,1.9,-8);
+function plant(x,y,z,t){const g=new T.Group();g.position.set(x,y,z);S.add(g);const col=[0x7bc46a,0x4fae45,0x62b04c,0x2f8f3e][t];
+ if(t==1){for(let i=0;i<18;i++){const a=i*2.4,r=.3+(i%3)*.35,l=add(g,new T.ConeGeometry(.16,5,5),M(col),Math.cos(a)*r,2.5,Math.sin(a)*r);l.rotation.set(Math.sin(a)*.15,0,-Math.cos(a)*.15)}}
+ else if(t==2){for(let i=0;i<14;i++){const a=i*2.1,r=.4+(i%4)*.45;add(g,new T.SphereGeometry(.75,8,6),M(col+(i%3)*0x0a0f05),Math.cos(a)*r,1.2+(i%3)*.7,Math.sin(a)*r)}}
+ else{const n=9;for(let i=0;i<n;i++){const p=new T.Group();p.rotation.y=i/n*6.283;g.add(p);const l=add(p,new T.SphereGeometry(1,8,6),M(col+(i%2)*0x0a1005),1.2,2,0);l.scale.set(.3,t==3?2.4:2.1,1.15);l.rotation.z=-.5}}}
+const caps=[3.5,15.5,27.5],types=[[0,1],[2,0],[3,2]];
+caps.forEach((cp,ti)=>{bx(gB,16,.4,1.4,wood,12,cp-.2,-8);[8.5,15.5].forEach((x,ci)=>{
+ cy(gB,.9,.9,1,M(0x1e6fd9),x,cp+.5,-8);add(gB,new T.CylinderGeometry(3.2,2.2,8,24,1,true),glass(0xd6eef7,.3),x,cp+5,-8);cy(gB,3,2.1,6.4,M(0x4a3426),x,cp+4.4,-8);plant(x,cp+7.6,-8,types[ti][ci])})});
+[8.5,15.5].forEach(x=>cy(gB,.4,.4,1.2,M(0x1e6fd9),x,43.2,-8));
+const sg=document.createElement('canvas');sg.width=1024;sg.height=128;const sq=sg.getContext('2d');sq.fillStyle='#2e7d4f';sq.fillRect(0,0,1024,128);sq.fillStyle='#fff';sq.font='bold 96px system-ui,sans-serif';sq.textAlign='center';sq.textBaseline='middle';sq.fillText('Trạm 3',512,66);
+bx(gB,19.4,2.6,.5,M(0x8a5a2b),10,2.8,17);add(gB,new T.PlaneGeometry(18.6,2.1),new T.MeshBasicMaterial({map:new T.CanvasTexture(sg)}),10,2.8,17.27);
+/* cây + hàng rào */
+cy(gB,.4,.5,3,M(0x6b4a2b),-18,3,5);[0,1.4,2.6].forEach((d,i)=>add(gB,new T.ConeGeometry(2.2-i*.6,2.6,10),M(0x3f8f45),-18,5.4+d,5));
+for(let i=0;i<8;i++)bx(gB,.5,2,.2,wood,-19+i*1.4,2.5,1);bx(gB,10,.3,.2,wood,-14.2,2.5,1);
+/* NHÃN */
+[['Mái mica nghiêng 15°',-13,30,-8],['Máng PVC',-5.2,25.2,-8],['Lưới chắn rác',-9,23.6,6],['Bộ lọc: sỏi – cát – than hoạt tính',-12,16,6.5],['Bể chứa (bình nhựa trong)',-1,13,14],['Bơm mini',0,7.4,10.5],['Cảm biến mực nước',8,12,5],['Hộp Arduino + relay',-14,9.5,12],['Nguồn 5V riêng cho bơm',12,6.5,13.6],['Ống tưới lên đỉnh',-2,24,-3],['Vườn đứng chai tái chế',12,49,-8],['Khay hứng cuối',12,5.8,-3]].forEach(a=>lab(a[0],a[1],a[2],a[3],gLab,.95));
+/* DÒNG NƯỚC */
+const P=[[-12,27,-8],[-5.6,22.8,-8],[-5.2,22.2,-8],[-5.2,22.2,2],[-5.2,21.7,2],[-5.2,11.5,2],[-5.2,10.5,2],[-5.2,9.9,2.8],[-5.2,10.1,5.4],[-5.2,5,6.2],[0,4,10]].concat(pump.slice(1)).map(a=>new T.Vector3(...a));
+const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+P[i].distanceTo(P[i-1]));const tot=cum[cum.length-1];
+const at=d=>{let i=1;while(i<cum.length-1&&cum[i]<d)i++;return P[i-1].clone().lerp(P[i],(d-cum[i-1])/(cum[i]-cum[i-1]))};
+const wm=M(0x2d9cdb,{emissive:0x1b7fb8,emissiveIntensity:.9});
+const fl=[...Array(48)].map(()=>add(gFlow,new T.SphereGeometry(.28,8,6),wm,0,0,0));
+const dr=[],drop=(x,z,y0,y1)=>{const m=add(gFlow,new T.SphereGeometry(.2,8,6),wm,x,y1+Math.random()*(y0-y1),z);m.u=[y0,y1,x,z];dr.push(m)};
+for(let i=0;i<7;i++){drop(8.5,-8,42.5,3);drop(15.5,-8,42.5,3)}
+const rn=[];for(let i=0;i<34;i++){const m=add(gFlow,new T.SphereGeometry(.15,6,4),wm,-20+Math.random()*14,24+Math.random()*12,-14+Math.random()*12);rn.push(m)}
+/* UI */
+const st={roof:1,wall:0,wire:1,lab:1,box:0,flow:1};
+const names={box:'Mở hộp mạch',lab:'Nhãn',flow:'Nước chảy'};
+function apply(){gRf.visible=!!st.roof;wallM.opacity=st.wall?.1:1;wallM.depthWrite=!st.wall;lidM.opacity=st.box?.12:1;lidM.depthWrite=!st.box;gOpen.visible=!!st.box;gWire.visible=!!st.wire;gLab.visible=!!st.lab;gPin.visible=!!(st.lab&&st.box);gFlow.visible=!!st.flow;document.querySelectorAll('#vw button[data-k]').forEach(b=>b.classList.toggle('on',!!st[b.dataset.k]))}
+Object.keys(names).forEach(k=>{const b=document.createElement('button');b.textContent=names[k];b.dataset.k=k;b.onclick=()=>{st[k]=st[k]?0:1;apply()};document.getElementById('vw').appendChild(b)});
+let cam=null;
+const views={'Toàn cảnh':{p:[38,34,66],t:[0,17,0],s:{roof:1,wall:0,box:0}},'Bể & lọc':{p:[-2,20,33],t:[-2,9,7],s:{wall:0}},'Vườn đứng':{p:[12,28,32],t:[12,23,-8],s:{}},'Hộp mạch':{p:[-14,17,24],t:[-14,3.5,11.5],s:{box:1,wire:1,lab:1}}};
+Object.keys(views).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{const v=views[k];Object.assign(st,v.s);apply();cam={p:new T.Vector3(...v.p),t:new T.Vector3(...v.t)}};document.getElementById('vw').insertBefore(b,document.querySelector('#vw [data-k]'))});
+O.addEventListener('start',()=>cam=null);apply();
+function rs(){const w=V.clientWidth,h=V.clientHeight;if(!w||!h)return;R.setSize(w,h);C.aspect=w/h;const f=Math.max(1,.85/C.aspect);C.fov=Math.min(80,2*Math.atan(Math.tan(20*Math.PI/180)*f)*180/Math.PI);C.updateProjectionMatrix();gLab.children.forEach(o=>{if(o.isSprite){o.userData.b=o.userData.b||o.scale.clone();o.scale.set(o.userData.b.x*Math.sqrt(f),o.userData.b.y*Math.sqrt(f),1)}})}new ResizeObserver(rs).observe(V);rs();
+const clk=new T.Clock();let tm=0;
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05);tm+=dt;
+ if(cam){const k=1-Math.pow(.002,dt);C.position.lerp(cam.p,k);O.target.lerp(cam.t,k);if(C.position.distanceTo(cam.p)<.05)cam=null}
+ if(st.flow){fl.forEach((m,i)=>m.position.copy(at((tm*9+i*tot/fl.length)%tot)));
+  dr.forEach(m=>{m.position.y-=dt*16;if(m.position.y<m.u[1])m.position.y=m.u[0]});
+  rn.forEach(m=>{m.position.y-=dt*28;const sy=24.9-Math.tan(.2618)*(m.position.x+13);if(m.position.y<sy){m.position.set(-20+Math.random()*14,36,-14+Math.random()*12)}})}
+ O.update();R.render(S,C)})();
+
+const BUY=[
+['Đế & nhà mô hình',[
+['Bìa formex trắng 5 mm','1–2 tấm 60×80 cm','Đế 40×35; tường nhà 14×17 (2 tấm bên + trước/sau 11,5); sàn gác 13,5×11,5; biển 19,4×2,6'],
+['Mica trong 2 mm','1 tấm 16×14,2 cm','Mái nhà nghiêng 15°'],
+['Giấy decal/giấy màu (be, nâu, vàng, xanh lá)','vài tờ','Dán tường, cửa, cửa sổ, mảng xanh, chữ “Trạm 3”'],
+['Thảm cỏ/xốp xanh + cây thông mô hình','15×13 cm + 1 cây','Mảng cỏ bên cạnh nhà, cây thông'],
+['Đèn LED mini 3V vàng ấm (tuỳ chọn)','2 cái','Đèn cửa sổ và đèn trong nhà'],
+['Que gỗ/que kem','~12 que','Hàng rào, giường, bàn nội thất']]],
+['Thu gom & lọc nước',[
+['Ống PVC Ø21 mm (cắt đôi) hoặc máng nhựa bán nguyệt','16 cm','Máng hứng nước từ mái'],
+['Lưới chắn rác (lưới inox/nhựa mắt nhỏ)','1 miếng Ø~7 cm','Chắn lá, rác trước bộ lọc'],
+['Chai nhựa trong 1,5 L','1–2 chai','Cắt làm phễu và ống lọc Ø6 cm'],
+['Sỏi nhỏ, cát, than hoạt tính','mỗi loại ~100 g','3 lớp lọc: sỏi – cát – than'],
+['Bông/vải lọc','1 miếng nhỏ','Chặn đáy từng lớp lọc'],
+['Thanh gỗ vuông 5×5 mm + tấm gỗ mỏng 6×6 cm','~50 cm + 1 tấm','4 chân đỡ bộ lọc (cao ~9 cm) và mặt đỡ']]],
+['Bể chứa, bơm & ống dẫn',[
+['Hộp nhựa trong 13×9×8 cm','1 hộp','Bể chứa nước'],
+['Bơm chìm mini DC 3–5V','1 cái','Bơm nước lên vườn đứng'],
+['Cảm biến mực nước (tấm 3 chân)','1 cái','Báo mực nước trong bể'],
+['Ống silicon mềm Ø6 mm','~1,2 m','Nối bộ lọc → bể → bơm → đỉnh vườn đứng'],
+['Co chữ T Ø6 mm + đầu nhỏ giọt/đầu nối','1 T + 8 đầu','2 đầu ở đỉnh + 6 đầu tại các chậu']]],
+['Điện tử (hộp Arduino)',[
+['Arduino Uno R3 + cáp USB-B','1 bộ','Bộ điều khiển'],
+['Module relay 5V 1 kênh (SRD-05VDC)','1 cái','Đóng/ngắt bơm (COM–NO)'],
+['Adapter 5V 2A + đầu jack DC','1 cái','Nguồn riêng cho bơm'],
+['LED 5 mm xanh + đỏ, điện trở 220Ω','mỗi loại 1–2','Đèn báo trạng thái trên nắp hộp'],
+['Dây jumper đực–cái, đực–đực','1 bộ ~20 sợi','Nối Arduino, relay, cảm biến'],
+['Dây điện mềm đỏ / đen / vàng','~1 m mỗi màu','Nối nguồn, bơm, cảm biến'],
+['Domino / khối đấu dây vít','1–2 cái','Đấu nối nguồn 5V'],
+['Diode 1N4007 (tuỳ chọn)','1 cái','Bảo vệ ngược cho bơm'],
+['Hộp nhựa đen 12×9×5 cm','1 hộp','Hộp chứa mạch (có nắp mở)']]],
+['Vườn đứng chai tái chế',[
+['Thanh gỗ vuông 8×8 mm','~2,5 m','4 trụ cao 44 cm + thanh ngang 16 cm và 8 cm'],
+['Tấm gỗ/ván mỏng 16×1,4 cm','3 tấm','3 kệ đặt chậu'],
+['Chai nhựa 500 mL–1 L tái chế','6 chai','Cắt làm chậu trồng'],
+['Đất trồng + cây rau nhỏ','6 cây','2 cây mỗi tầng'],
+['Khay nhựa nông 17×9 cm','1 khay','Khay hứng nước cuối dưới chân']]],
+['Phụ kiện & dụng cụ',[
+['Keo nến + súng keo, keo 502, keo silicon trong','1 bộ','Dán khung, chống rò rỉ chỗ nối ống'],
+['Dây rút nhỏ, băng keo','1 bịch / 1 cuộn','Cố định ống và dây'],
+['Kéo, dao rọc giấy, thước, bút','—','Cắt formex, mica, chai nhựa']]]];
+document.getElementById('bl').innerHTML=BUY.map(g=>'<h3>'+g[0]+'</h3><div class="tbl"><table>'+g[1].map(r=>'<tr><td><input type="checkbox"></td><td>'+r[0]+'</td><td class="q">'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>').join('')+'</table></div>').join('');
+</script><script>
+(function(){
+const T=THREE,W=document.getElementById('cv');
+const rd=new T.WebGLRenderer({antialias:true});rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.shadowMap.enabled=true;W.appendChild(rd.domElement);
+const sc=new T.Scene();sc.background=new T.Color(matchMedia('(prefers-color-scheme: dark)').matches?0x16211b:0xe9f0ea);
+const cam=new T.PerspectiveCamera(40,1,.1,300);cam.position.set(1,26,34);
+const oc=new T.OrbitControls(cam,rd.domElement);oc.target.set(0,0,1);oc.enableDamping=true;
+sc.add(new T.HemisphereLight(0xffffff,0x8a9a8c,1));
+const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(10,30,20);dl.castShadow=true;dl.shadow.mapSize.set(innerWidth<900?1024:2048,innerWidth<900?1024:2048);Object.assign(dl.shadow.camera,{left:-30,right:30,top:25,bottom:-25,near:1,far:100});sc.add(dl);
+const mt=(c,p)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.5},p));
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+const gS=[0,1,2,3,4].map(()=>{const g=new T.Group();sc.add(g);return g}),gL=new T.Group();sc.add(gL);
+const add=(g,geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+const bx=(g,w,h,d,m,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),m,x,y,z);
+const cl=(g,r,h,m,x,y,z)=>add(g,new T.CylinderGeometry(r,r,h,20),m,x,y,z);
+const BLK=mt(0x1b1b1d,{roughness:.4}),GLD=mt(0xd4af37,{metalness:.7,roughness:.3}),SIL=mt(0xc8ccd0,{metalness:.7,roughness:.3});
+const wr=(g,c,pts,r)=>{const cv=new T.CatmullRomCurve3(pts.map(q=>V(...q)),false,'centripetal');add(g,new T.TubeGeometry(cv,80,r||.06,6),mt(c,{roughness:.4}),0,0,0)};
+const bl=(g,x,y,z)=>add(g,new T.SphereGeometry(.13,8,6),SIL,x,y,z);
+const cn=(g,x,y,z)=>bx(g,.254,.75,.254,BLK,x,y,z);
+const pcb=(w,d,c,x,z)=>{bx(gS[0],w,.2,d,mt(c),x,.5,z);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(a=>cl(gS[0],.2,.4,SIL,x+a[0]*(w/2-.3),.2,z+a[1]*(d/2-.3)))};
+const hdr=(x,z,n,ax)=>{const L=n*.254;bx(gS[0],ax?L:.254,.85,ax?.254:L,BLK,x+(ax?(n-1)*.127:0),1.025,z+(ax?0:(n-1)*.127));for(let i=0;i<n;i++)bx(gS[0],.07,.5,.07,GLD,x+(ax?i*.254:0),1.6,z+(ax?0:i*.254))};
+const jp=(g,c,a,b,h)=>{const A=[a[0],2.2,a[1]],B=[b[0],2.2,b[1]];cn(g,a[0],1.825,a[1]);cn(g,b[0],1.825,b[1]);wr(g,c,[A,[A[0],2.7,A[2]],[A[0]+(B[0]-A[0])*.3,h,A[2]+(B[2]-A[2])*.3],[A[0]+(B[0]-A[0])*.7,h,A[2]+(B[2]-A[2])*.7],[B[0],2.7,B[2]],B])};
+const jpl=(g,c,a,L,h)=>{const A=[a[0],2.2,a[1]];cn(g,a[0],1.825,a[1]);wr(g,c,[A,[A[0],2.7,A[2]],[(A[0]+L[0])/2,h,(A[2]+L[2])/2],[L[0],L[1]+.8,L[2]],L]);bl(g,...L)};
+/* ĐẾ FORMEX */
+bx(gS[0],44,.6,28,mt(0xf7f7f4),0,-.3,2);
+/* ARDUINO UNO */
+const AX=-9;pcb(6.9,5.3,0x0b6fa8,AX,0);
+bx(gS[0],1.6,1.1,1.2,SIL,-12,1.15,-1.2);bx(gS[0],1.4,1.1,1,BLK,-11.9,1.15,1.5);
+bx(gS[0],3.4,.45,.9,BLK,-8.1,.85,.3);for(let i=0;i<14;i++)[-.35,.95].forEach(z=>bx(gS[0],.12,.12,.2,SIL,-9.6+i*.23,.7,z));
+bx(gS[0],.9,.3,.9,BLK,-10.9,.75,-1);bx(gS[0],1,.35,.45,SIL,-10.5,.78,1);cl(gS[0],.35,.4,mt(0xe53935),-12,.8,.2);bx(gS[0],.9,.7,.6,BLK,-11,.95,1.9);[-10,-9.5].forEach(x=>cl(gS[0],.28,.7,SIL,x,.95,1.9));
+bx(gS[0],.6,.3,1.2,BLK,-6,.75,0);bx(gS[0],.35,.2,.35,mt(0x22ff55,{emissive:0x22ff55,emissiveIntensity:1}),-6.1,.72,1.4);bx(gS[0],.35,.2,.35,mt(0xff9800,{emissive:0xff9800,emissiveIntensity:1}),-6.1,.72,-1.4);
+const sk=document.createElement('canvas');sk.width=512;sk.height=140;const sx=sk.getContext('2d');sx.fillStyle='#fff';sx.font='bold 64px system-ui,sans-serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillText('ARDUINO UNO',256,70);
+add(gS[0],new T.PlaneGeometry(2.6,.7),new T.MeshBasicMaterial({map:new T.CanvasTexture(sk),transparent:true}),-8.1,.61,1.55).rotation.x=-Math.PI/2;
+hdr(-11.45,-2.45,10,1);hdr(-8.7,-2.45,8,1);hdr(-11,2.45,8,1);hdr(-8.4,2.45,6,1);
+const D8=[-9.164,-2.45],D7=[-8.7,-2.45],D5=[-8.192,-2.45],D4=[-7.938,-2.45],G13=[-10.688,-2.45],V5=[-9.984,2.45],GA=[-9.73,2.45],GB=[-9.476,2.45],A0=[-8.4,2.45];
+/* RELAY 5V 1 KÊNH */
+pcb(5,2.6,0x1565c0,0,0);bx(gS[0],1.9,1.7,1.5,mt(0x3f6fd6),.4,1.45,.2);bx(gS[0],.9,.3,.5,BLK,-1.1,.75,.9);cl(gS[0],.2,.4,BLK,0,.8,-1);
+bx(gS[0],.35,.2,.35,mt(0xff3322,{emissive:0xff3322,emissiveIntensity:1}),-1.2,.72,-.9);bx(gS[0],.6,.2,.25,BLK,1,.7,-1.05);bx(gS[0],.1,.22,.27,SIL,1.2,.7,-1.05);bx(gS[0],.55,.35,.3,mt(0xffd600),-1.5,.8,.7);
+hdr(-2.2,-.254,3,0);bx(gS[0],1,1,1.6,mt(0x2e9e4d),2,1.1,0);[-.5,0,.5].forEach(z=>{cl(gS[0],.22,.1,SIL,2,1.65,z);bx(gS[0],.35,.04,.08,BLK,2,1.7,z)});
+const IN=[-2.2,-.254],VC=[-2.2,0],RG=[-2.2,.254];
+/* CẢM BIẾN MỰC NƯỚC */
+const SX=-9,SZ=9;pcb(2,6.2,0x24282b,SX,SZ);hdr(SX-.254,SZ-2.9,3,1);for(let i=0;i<8;i++)bx(gS[0],.14,.02,2.8,GLD,SX-.8+i*.23,.61,SZ+1.5);
+const SM=[SX-.254,SZ-2.9],SP=[SX,SZ-2.9],SS=[SX+.254,SZ-2.9];
+/* ADAPTER + BƠM */
+bx(gS[0],5,2.6,3,mt(0xf4f4f4),10,1.3,-5);bx(gS[0],.1,.1,.1,BLK,7.5,1.3,-5);
+const pb=cl(gS[0],1.25,3.6,mt(0x23272b),12.5,1.25,6.5);pb.rotation.z=Math.PI/2;cl(gS[0],.4,1.4,mt(0x2d2d2d),13.3,2.7,6.5);
+/* BƯỚC 1: RELAY */
+jp(gS[1],0x2f6bff,D8,IN,4.2);jp(gS[1],0xe53935,V5,VC,3.4);jp(gS[1],0x222222,GA,RG,2.9);
+/* BƯỚC 2: CẢM BIẾN */
+jp(gS[2],0xe53935,D7,SP,4.6);jp(gS[2],0xe6b800,A0,SS,3.2);jp(gS[2],0x222222,GB,SM,2.7);
+/* BƯỚC 3: LED + ĐIỆN TRỞ */
+const res=(x,z)=>{const r=cl(gS[3],.17,.9,mt(0xd9c28f),x,.3,z);r.rotation.z=Math.PI/2;[-.25,0,.25].forEach((d,i)=>{const b=cl(gS[3],.18,.07,mt([0xb71c1c,0x7b1fa2,0x6d4c41][i]),x+d,.3,z);b.rotation.z=Math.PI/2});wr(gS[3],0xb0b0b0,[[x-1.1,.3,z],[x+1.1,.3,z]],.03)};
+const led=(x,z,c)=>{const m=mt(c,{emissive:c,emissiveIntensity:.5});cl(gS[3],.3,.7,m,x,1.15,z);add(gS[3],new T.SphereGeometry(.3,12,8),m,x,1.5,z)};
+res(-5.8,-5.4);res(-9.6,-5.4);led(-4.58,-5.4,0x22c55e);led(-10.82,-5.4,0xef4444);
+wr(gS[3],0xb0b0b0,[[-4.7,.3,-5.4],[-4.7,.8,-5.4]],.03);wr(gS[3],0xb0b0b0,[[-4.46,.8,-5.4],[-4.46,.2,-5.4],[-4.46,.2,-7],[-7.8,.2,-7]],.03);
+wr(gS[3],0xb0b0b0,[[-10.7,.3,-5.4],[-10.7,.8,-5.4]],.03);wr(gS[3],0xb0b0b0,[[-10.94,.8,-5.4],[-10.94,.2,-5.4],[-10.94,.2,-7],[-7.8,.2,-7]],.03);
+jpl(gS[3],0x00bcd4,D4,[-6.9,.3,-5.4],3);jpl(gS[3],0xbdbdbd,D5,[-8.5,.3,-5.4],3.4);
+cn(gS[3],G13[0],1.825,G13[1]);bl(gS[3],-7.8,.2,-7);wr(gS[3],0x222222,[[-7.8,.2,-7],[-7.8,1.2,-7],[-9.4,3,-5],[-10.69,2.7,-3],[-10.69,2.2,-2.45]]);
+/* BƯỚC 4: BƠM & NGUỒN */
+const tip=(x,y,z)=>cl(gS[4],.1,.3,GLD,x,y,z).rotation.z=Math.PI/2;
+wr(gS[4],0xff9800,[[7.5,1.3,-5.3],[6,.6,-4.2],[4.2,.8,-1.2],[3.2,1.1,0],[2.45,1.1,0]],.09);tip(2.4,1.1,0);
+wr(gS[4],0x222222,[[7.5,1.3,-4.7],[7.3,.4,-3],[7,.4,0],[7,.5,1.7]],.09);
+bx(gS[4],1,.9,1,mt(0xf1f1f1),7,.45,2.2);cl(gS[4],.25,.1,SIL,7,.95,2.2);
+wr(gS[4],0x222222,[[10.7,1.25,6.1],[9.3,.4,5.2],[7.6,.4,3.8],[7,.5,2.7]],.09);
+wr(gS[4],0xe53935,[[10.7,1.25,6.9],[9.3,.5,7],[5,.5,6],[3.5,.7,3],[3.1,1.1,.5],[2.45,1.1,.5]],.09);tip(2.4,1.1,.5);
+bx(gS[4],.3,.3,.8,BLK,9.3,.35,6.1);bx(gS[4],.31,.31,.12,SIL,9.3,.35,6.45);
+wr(gS[4],0xb0b0b0,[[9.3,.35,6.5],[9.3,.5,7]],.04);wr(gS[4],0xb0b0b0,[[9.3,.35,5.7],[9.3,.4,5.2]],.04);
+/* NHÃN */
+function lb(t,p,q){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.font='bold 38px system-ui,sans-serif';const w=Math.min(504,x.measureText(t).width+34);x.fillStyle='rgba(255,255,255,.93)';x.strokeStyle='#2e7d4f';x.lineWidth=5;x.fillRect((512-w)/2,12,w,66);x.strokeRect((512-w)/2,12,w,66);x.fillStyle='#14281c';x.textAlign='center';x.textBaseline='middle';x.fillText(t,256,46);
+const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(3.4,3.4*96/512,1);sp.position.set(...q);sp.renderOrder=10;gL.add(sp);
+const ln=new T.Line(new T.BufferGeometry().setFromPoints([V(...p),V(...q)]),new T.LineBasicMaterial({color:0x2e7d4f,depthTest:false}));ln.renderOrder=9;gL.add(ln)}
+[['D8',[D8[0],2.2,D8[1]],[-12.4,6.4,-5]],['D7',[D7[0],2.2,D7[1]],[-9.8,8,-5.6]],['D5',[D5[0],2.2,D5[1]],[-7,7,-6.4]],['D4',[D4[0],2.2,D4[1]],[-4.8,5.8,-6]],['GND (cạnh D13)',[G13[0],2.2,G13[1]],[-13.8,4,-3.6]],
+['5V',[V5[0],2.2,V5[1]],[-13.4,5,3.8]],['GND',[GA[0],2.2,GA[1]],[-11.2,6.6,4.8]],['GND',[GB[0],2.2,GB[1]],[-9,5.4,4.2]],['A0',[A0[0],2.2,A0[1]],[-5.8,5.2,4.4]],
+['IN',[IN[0],2.2,IN[1]],[-4,7.4,-3.6]],['VCC',[VC[0],2.2,VC[1]],[-0.6,6.2,-3.4]],['GND',[RG[0],2.2,RG[1]],[-3.6,4.6,3.8]],
+['NC (bỏ trống)',[2,1.7,-.5],[1,5.4,-4.2]],['COM',[2,1.7,0],[4,4.6,-3.4]],['NO',[2,1.7,.5],[5.2,3.6,2.4]],['Relay 5V 1 kênh',[0,1.9,.2],[0,3.6,-5.2]],['Arduino Uno R3',[AX,.9,0],[-9,3.4,1.2]],
+['−',[SM[0],2.2,SM[1]],[-11.6,4,7.4]],['+',[SP[0],2.2,SP[1]],[-9,4,7.6]],['S',[SS[0],2.2,SS[1]],[-6.4,4,7.4]],['Cảm biến mực nước (đặt trong bể)',[SX,.7,SZ+2],[SX,3.6,SZ+3.8]],
+['Adapter 5V 2A',[10,2.6,-5],[10,5.2,-5]],['Domino nối dây −',[7,1,2.2],[8.6,3.6,-.2]],['Bơm mini 3–5V',[12.5,2.5,6.5],[13,5.2,8.6]],['Diode 1N4007 (vạch bạc → +)',[9.3,.6,6.1],[9.4,3.4,9.6]],
+['220Ω',[-5.8,.5,-5.4],[-5.6,2.8,-8.8]],['220Ω',[-9.6,.5,-5.4],[-9.6,2.8,-8.8]],['LED xanh',[-4.58,1.5,-5.4],[-2.6,3.8,-7.4]],['LED đỏ',[-10.82,1.5,-5.4],[-12.8,3.8,-7.4]],['GND chung',[-7.8,.3,-7],[-7.8,2.8,-9.6]]].forEach(a=>lb(...a));
+/* UI */
+const CAP=['','Bước 1 – Relay: D8→IN (xanh dương), 5V→VCC (đỏ), GND→GND (đen).','Bước 2 – Cảm biến: D7→+ (đỏ), A0→S (vàng), GND→− (đen).','Bước 3 – LED: D4→220Ω→LED xanh, D5→220Ω→LED đỏ; 2 chân ngắn nối chung về GND cạnh D13.','Bước 4 – Bơm: Adapter + → COM, NO → Bơm +, Bơm − → domino ← Adapter −; diode 1N4007 song song bơm.'];
+let n=4,lbl=1;const cb=document.getElementById('cb'),cs=document.getElementById('cs');
+function ap(){gS.forEach((g,i)=>g.visible=i<=n);gL.visible=!!lbl;cs.textContent=n?'Đang hiển thị đến '+CAP[n]:'Chưa đi dây.';[...cb.children].forEach((b,i)=>b.classList.toggle('on',i<4?i+1===n:!!lbl))}
+['Bước 1 · Relay','Bước 2 · Cảm biến','Bước 3 · LED','Bước 4 · Bơm & nguồn','Nhãn'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(i<4)n=i+1;else lbl=lbl?0:1;ap()};cb.appendChild(b)});
+ap();
+let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(W);
+function rs(){const w=W.clientWidth,h=W.clientHeight;if(!w||!h)return;rd.setSize(w,h);cam.aspect=w/h;const f=Math.max(1,1.15/cam.aspect);cam.fov=Math.min(80,2*Math.atan(Math.tan(20*Math.PI/180)*f)*180/Math.PI);cam.updateProjectionMatrix();gL.children.forEach(o=>{if(o.isSprite){o.userData.b=o.userData.b||o.scale.clone();o.scale.set(o.userData.b.x*Math.sqrt(f),o.userData.b.y*Math.sqrt(f),1)}})}new ResizeObserver(rs).observe(W);rs();
+(function loop(){requestAnimationFrame(loop);if(!vis)return;oc.update();rd.render(sc,cam)})();
+})();
+</script></body></html>
